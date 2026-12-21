@@ -17,6 +17,7 @@ TOKEN = os.getenv("RUBIKA_BOT_TOKEN", "").strip()
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "").strip()
 DB_PATH = os.getenv("DB_PATH", "modersino.db")
 PORT = int(os.getenv("PORT", "8080"))
+SITE_URL = os.getenv("SITE_URL", "https://modersino-bot.s00072635.workers.dev/").strip()
 POLL_SECONDS = 3
 
 app = Flask(__name__)
@@ -63,9 +64,10 @@ def send(chat_id, text, keypad=True):
             "chat_keypad_type": "New",
             "chat_keypad": {
                 "rows": [
-                    {"buttons":[{"id":"services","type":"Simple","button_text":"🧾 خدمات"}]},
+                    {"buttons":[{"id":"services","type":"Simple","button_text":"🧾 خدمات"},{"id":"faq","type":"Simple","button_text":"❓ سوالات متداول"}]},
                     {"buttons":[{"id":"new_order","type":"Simple","button_text":"📥 ثبت درخواست"},{"id":"status","type":"Simple","button_text":"🔎 پیگیری"}]},
-                    {"buttons":[{"id":"operator","type":"Simple","button_text":"👤 ارتباط با اپراتور"},{"id":"home","type":"Simple","button_text":"🏠 منوی اصلی"}]}
+                    {"buttons":[{"id":"website","type":"Simple","button_text":"🤖 ورود به سایت هوشمند"},{"id":"operator","type":"Simple","button_text":"👤 اپراتور"}]},
+                    {"buttons":[{"id":"home","type":"Simple","button_text":"🏠 منوی اصلی"}]}
                 ],
                 "resize_keyboard": True,
                 "one_time_keyboard": False
@@ -104,6 +106,27 @@ def show_services(chat_id):
     lines = "\n".join(f"{i+1}. {name}" for i, name in enumerate(SERVICES))
     send(chat_id, "خدمات کافی‌نت مدرسینو:\n\n" + lines + "\n\nبرای ثبت درخواست، «ثبت درخواست» را بزن.")
 
+FAQ_TEXT = (
+    "❓ راهنمای سریع مدرسینو\\n\\n"
+    "۱) خدمات مدرسینو چیست؟\\n"
+    "چاپ و پرینت، اسکن و کپی، ثبت‌نام دانشگاه و آزمون، خدمات اینترنتی و اداری، کارت سوخت و سایر خدمات.\\n\\n"
+    "۲) چطور درخواست ثبت کنم؟\\n"
+    "از منوی «ثبت درخواست» خدمت را انتخاب کن و توضیحات لازم را بفرست. کد پیگیری دریافت می‌کنی.\\n\\n"
+    "۳) چطور سفارشم را پیگیری کنم؟\\n"
+    "از گزینه «پیگیری» استفاده کن تا آخرین درخواست‌های ثبت‌شده برای همین حساب نمایش داده شود.\\n\\n"
+    "۴) مدارک لازم برای ثبت‌نام‌ها چیست؟\\n"
+    "مدارک با توجه به نوع ثبت‌نام و سازمان مربوط متفاوت است. نوع ثبت‌نام را در سایت بپرس تا راهنمایی دقیق‌تری بگیری.\\n\\n"
+    "۵) قیمت خدمات چقدر است؟\\n"
+    "هزینه به نوع خدمت و جزئیات درخواست بستگی دارد؛ برای اعلام هزینه دقیق با اپراتور هماهنگ کن.\\n\\n"
+    "۶) چطور با پشتیبانی صحبت کنم؟\\n"
+    "گزینه «ارتباط با اپراتور» را بزن.\\n\\n"
+    "برای سوال‌های آزاد و راهنمایی هوشمند، وارد سایت مدرسینو شو:\\n" + SITE_URL
+)
+
+def show_website(chat_id):
+    send(chat_id, "🤖 دستیار هوشمند مدرسینو در سایت راهنمایی‌ات می‌کند.\\n\\nسوالت را با زبان خودت بپرس، درباره خدمات اطلاعات بگیر و درخواستت را پیگیری کن:\\n" + SITE_URL)
+
+
 def create_order(chat_id, service, details):
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     with db() as con:
@@ -128,11 +151,19 @@ def handle_text(chat_id, text, button_id=None):
 
     if action in ("/start", "شروع", "🏠 منوی اصلی", "منوی اصلی", "home"):
         set_state(chat_id, "")
-        send(chat_id, "سلام 👋\nبه سامانه هوشمند کافی‌نت مدرسینو خوش آمدی.\n\nاز منوی زیر خدمات موردنظرت را انتخاب کن.")
+        send(chat_id, "سلام 👋\nبه مدرسینو خوش آمدی.\n\nدرباره خدمات، ثبت درخواست و پیگیری از من راهنمایی بگیر. برای سوال‌های تخصصی‌تر وارد سایت و دستیار هوشمند مدرسینو شو. از منوی زیر انتخاب کن.")
         return
 
     if action in ("🧾 خدمات", "خدمات", "services"):
         show_services(chat_id)
+        return
+
+    if action in ("❓ سوالات متداول", "سوالات متداول", "faq"):
+        send(chat_id, FAQ_TEXT)
+        return
+
+    if action in ("🤖 ورود به سایت هوشمند", "ورود به سایت", "website", "سایت"):
+        show_website(chat_id)
         return
 
     if action in ("📥 ثبت درخواست", "ثبت درخواست", "new_order"):
