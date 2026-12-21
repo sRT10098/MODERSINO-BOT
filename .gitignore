@@ -1,1 +1,9 @@
-.env\n.env.*\n!.env.example\n__pycache__/\n*.py[cod]\n*.db\n*.sqlite3\n.venv/\nvenv/\n
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+.venv/
+venv/
