@@ -292,8 +292,10 @@ def admin():
     <div class="box">کاربران ثبت‌شده: <b>{users}</b></div><div class="box">کل سفارش‌ها: <b>{total}</b></div><div class="box">در انتظار بررسی: <b>{pending}</b></div></div>
     <h3>آخرین سفارش‌ها</h3><div class="wrap"><table><tr><th>شماره</th><th>شناسه چت</th><th>خدمت</th><th>توضیحات</th><th>وضعیت</th><th>زمان</th></tr>{trs}</table></div></html>"""
 
+# Initialize the database and start one polling thread when the web process imports this module.
+init_db()
+if TOKEN and os.getenv("DISABLE_BOT_POLLING", "0") != "1":
+    threading.Thread(target=poll_loop, daemon=True, name="rubika-poller").start()
+
 if __name__ == "__main__":
-    init_db()
-    if TOKEN:
-        threading.Thread(target=poll_loop, daemon=True).start()
     app.run(host="0.0.0.0", port=PORT)
